@@ -1,19 +1,36 @@
 // ===== Study Buddy App - Navigation & Interactions =====
 
 document.addEventListener('DOMContentLoaded', () => {
+  // ===== LOGIN =====
+  const loginScreen = document.getElementById('login-screen');
+  const loginForm = document.getElementById('login-form');
+  const appContainer = document.getElementById('app-container');
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('login-name').value.trim();
+    if (name) {
+      const greeting = document.querySelector('.greeting');
+      if (greeting) greeting.textContent = `Welcome back, ${name}! 👋`;
+      const profileName = document.querySelector('.profile-name');
+      if (profileName) profileName.textContent = name;
+    }
+    loginScreen.classList.add('hiding');
+    setTimeout(() => {
+      loginScreen.style.display = 'none';
+      appContainer.style.display = '';
+    }, 500);
+  });
+
+  // ===== NAVIGATION =====
   const navItems = document.querySelectorAll('.nav-item');
   const pages = document.querySelectorAll('.page');
 
-  // Navigation
   navItems.forEach(item => {
     item.addEventListener('click', () => {
       const targetPage = item.dataset.page;
-      
-      // Update nav active state
       navItems.forEach(n => n.classList.remove('active'));
       item.classList.add('active');
-
-      // Switch page
       pages.forEach(p => p.classList.remove('active'));
       const page = document.getElementById(`page-${targetPage}`);
       if (page) {
@@ -23,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Match card actions
+  // ===== MATCH CARD ACTIONS =====
   const skipBtn = document.getElementById('skip-match-1');
   const connectBtn = document.getElementById('connect-match-1');
   const matchCard = document.getElementById('match-card-1');
@@ -64,16 +81,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Join button ripple effect
+  // ===== JOIN BUTTON =====
   document.querySelectorAll('.join-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       btn.textContent = '✓ Joined';
-      btn.style.color = '#22C55E';
+      btn.style.color = '#34d399';
       btn.style.pointerEvents = 'none';
     });
   });
 
-  // Notification bell animation on click
+  // ===== NOTIFICATION BELL =====
   const notifBtn = document.getElementById('notif-btn');
   if (notifBtn) {
     notifBtn.addEventListener('click', () => {
@@ -97,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
   `;
   document.head.appendChild(style);
 
-  // Settings gear animation
+  // ===== SETTINGS GEAR =====
   const settingsBtn = document.getElementById('settings-btn');
   if (settingsBtn) {
     settingsBtn.addEventListener('click', () => {
@@ -107,7 +124,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Stat cards counter animation
+  // ===== FRIEND REQUESTS =====
+  document.querySelectorAll('.req-accept').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.friend-card');
+      card.style.transition = 'all 0.4s ease';
+      card.style.transform = 'translateX(100%)';
+      card.style.opacity = '0';
+      setTimeout(() => { card.style.display = 'none'; }, 400);
+    });
+  });
+
+  document.querySelectorAll('.req-decline').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.friend-card');
+      card.style.transition = 'all 0.4s ease';
+      card.style.transform = 'translateX(-100%)';
+      card.style.opacity = '0';
+      setTimeout(() => { card.style.display = 'none'; }, 400);
+    });
+  });
+
+  // ===== MESSAGE BUTTONS =====
+  document.querySelectorAll('.msg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.style.color = '#34d399';
+      btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(() => {
+        btn.style.color = '';
+        btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+      }, 1500);
+    });
+  });
+
+  // ===== FRIENDS SEARCH =====
+  const friendsSearch = document.getElementById('friends-search-input');
+  if (friendsSearch) {
+    friendsSearch.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      document.querySelectorAll('.friends-list .friend-card').forEach(card => {
+        const name = card.querySelector('.friend-name').textContent.toLowerCase();
+        card.style.display = name.includes(query) ? '' : 'none';
+      });
+    });
+  }
+
+  // ===== STAT COUNTER ANIMATION =====
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {

@@ -11,7 +11,38 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-container">
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-container">
+      <div class="login-logo-section">
+        <div class="login-logo-glow"></div>
+        <div class="login-logo">📚</div>
+        <h1 class="login-app-name">Sync & Study</h1>
+        <p class="login-tagline">Find your perfect study partner</p>
+      </div>
+      <form class="login-form" id="login-form">
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="login-name" placeholder="Your name" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <input type="email" id="login-email" placeholder="Email address" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="login-password" placeholder="Password" required autocomplete="off">
+        </div>
+        <button type="submit" class="login-btn" id="login-btn">
+          <span>Get Started</span>
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+        <p class="login-footer">Join 10,000+ students worldwide ✨</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-container" id="app-container" style="display:none;">
     <!-- ===== HOME PAGE ===== -->
     <div id="page-home" class="page active">
       <header class="page-header gradient-header">
@@ -186,14 +217,104 @@
       </main>
     </div>
 
-    <!-- ===== COMMUNITY PAGE ===== -->
-    <div id="page-community" class="page">
-      <header class="page-header-flat"><h1 class="page-title">Community</h1></header>
-      <main class="page-body placeholder-page">
-        <div class="placeholder-icon">💬</div>
-        <h2>Community</h2>
-        <p>Connect with study groups, share resources, and participate in discussions.</p>
-        <button class="btn-primary" id="explore-community-btn">Explore</button>
+    <!-- ===== FRIENDS PAGE ===== -->
+    <div id="page-friends" class="page">
+      <header class="page-header-flat">
+        <h1 class="page-title">Friends</h1>
+        <div class="new-badge" id="friend-requests-badge">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          2 requests
+        </div>
+      </header>
+      <main class="page-body friends-body">
+        <div class="search-bar" id="friends-search">
+          <svg width="20" height="20" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search friends..." id="friends-search-input">
+        </div>
+
+        <div class="section-header"><h2>Friend Requests</h2></div>
+        <div class="friend-requests-list">
+          <div class="friend-card request-card" id="request-1">
+            <div class="friend-left">
+              <div class="friend-avatar" style="background:rgba(244,114,182,0.15);border-color:rgba(244,114,182,0.3)">👩‍🎨</div>
+              <div class="friend-info">
+                <span class="friend-name">Olivia Park</span>
+                <span class="friend-detail">Art History • 3 mutual friends</span>
+              </div>
+            </div>
+            <div class="request-actions">
+              <button class="req-accept" id="accept-1" aria-label="Accept">✓</button>
+              <button class="req-decline" id="decline-1" aria-label="Decline">✕</button>
+            </div>
+          </div>
+          <div class="friend-card request-card" id="request-2">
+            <div class="friend-left">
+              <div class="friend-avatar" style="background:rgba(34,211,238,0.15);border-color:rgba(34,211,238,0.3)">🧑‍💻</div>
+              <div class="friend-info">
+                <span class="friend-name">James Lee</span>
+                <span class="friend-detail">Computer Science • 5 mutual</span>
+              </div>
+            </div>
+            <div class="request-actions">
+              <button class="req-accept" id="accept-2" aria-label="Accept">✓</button>
+              <button class="req-decline" id="decline-2" aria-label="Decline">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top:24px"><h2>My Friends</h2><span class="view-all">8 total</span></div>
+        <div class="friends-list">
+          <div class="friend-card" id="friend-sarah">
+            <div class="friend-left">
+              <div class="friend-avatar online" style="background:rgba(167,139,250,0.2);border-color:rgba(167,139,250,0.3)">👩‍🏫</div>
+              <div class="friend-info">
+                <span class="friend-name">Sarah Johnson</span>
+                <span class="friend-detail">Physics • Online now</span>
+              </div>
+            </div>
+            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="friend-card" id="friend-mike">
+            <div class="friend-left">
+              <div class="friend-avatar online" style="background:rgba(34,211,238,0.15);border-color:rgba(34,211,238,0.3)">👨‍💻</div>
+              <div class="friend-info">
+                <span class="friend-name">Mike Chen</span>
+                <span class="friend-detail">Calculus • Online now</span>
+              </div>
+            </div>
+            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="friend-card" id="friend-emma">
+            <div class="friend-left">
+              <div class="friend-avatar" style="background:rgba(244,114,182,0.15);border-color:rgba(244,114,182,0.3)">👩‍🔬</div>
+              <div class="friend-info">
+                <span class="friend-name">Emma Wilson</span>
+                <span class="friend-detail">Chemistry • 2h ago</span>
+              </div>
+            </div>
+            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="friend-card" id="friend-david">
+            <div class="friend-left">
+              <div class="friend-avatar" style="background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.3)">👨‍🔬</div>
+              <div class="friend-info">
+                <span class="friend-name">David Kim</span>
+                <span class="friend-detail">Biology • 5h ago</span>
+              </div>
+            </div>
+            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="friend-card" id="friend-lisa">
+            <div class="friend-left">
+              <div class="friend-avatar" style="background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.3)">👩‍💼</div>
+              <div class="friend-info">
+                <span class="friend-name">Lisa Wang</span>
+                <span class="friend-detail">Economics • Yesterday</span>
+              </div>
+            </div>
+            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+        </div>
       </main>
     </div>
 
@@ -269,9 +390,9 @@
         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Schedule</span>
       </button>
-      <button class="nav-item" data-page="community" id="nav-community">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Community</span>
+      <button class="nav-item" data-page="friends" id="nav-friends">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Friends</span>
       </button>
       <button class="nav-item" data-page="profile" id="nav-profile">
         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
