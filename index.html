@@ -3,404 +3,1694 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sync & Study - Find Your Perfect Study Partner</title>
-  <meta name="description" content="Sync & Study helps students find study partners, join sessions, and track academic progress.">
+  <title>Sync & Study</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0c0c;
+      --bg-2: #141414;
+      --bg-3: #1c1c1c;
+      --bg-4: #242424;
+      --line: rgba(255,255,255,0.08);
+      --line-strong: rgba(255,255,255,0.14);
+      --text: #f0f0f0;
+      --text-2: #888;
+      --text-3: #555;
+      --accent: #e8ff47;
+      --accent-dim: rgba(232,255,71,0.1);
+      --accent-border: rgba(232,255,71,0.25);
+      --red: #ff4545;
+      --red-dim: rgba(255,69,69,0.1);
+      --green: #3ddc84;
+      --green-dim: rgba(61,220,132,0.1);
+      --blue: #4a9eff;
+      --blue-dim: rgba(74,158,255,0.1);
+      --nav-h: 64px;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html { font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    /* ── Shell ── */
+    .shell {
+      max-width: 430px;
+      margin: 0 auto;
+      height: 100dvh;
+      position: relative;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* ── Pages ── */
+    .page {
+      display: none;
+      flex-direction: column;
+      height: calc(100dvh - var(--nav-h));
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .page::-webkit-scrollbar { display: none; }
+    .page.active { display: flex; animation: pageIn 0.25s ease; }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Login ── */
+    .login-screen {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 24px;
+    }
+    .login-screen.hiding { animation: fadeOut 0.4s ease forwards; }
+    @keyframes fadeOut { to { opacity: 0; transform: scale(0.98); } }
+
+    .login-inner { width: 100%; max-width: 360px; }
+
+    .login-wordmark {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .login-wordmark span { color: var(--accent); }
+    .login-sub {
+      font-size: 0.875rem;
+      color: var(--text-2);
+      margin-bottom: 48px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .field input::placeholder { color: var(--text-3); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0c0c0c;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-display);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .login-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-3);
+      margin-top: 20px;
+      font-family: var(--font-mono);
+    }
+
+    /* ── Bottom Nav ── */
+    .nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-3);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .nav-btn svg { transition: stroke 0.15s; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn:hover:not(.active) { color: var(--text-2); }
+
+    /* ── Page Header ── */
+    .ph {
+      padding: 28px 20px 20px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .ph-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .ph-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+    .ph-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .ph-sub {
+      font-size: 0.8125rem;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: all 0.15s;
+      position: relative;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .icon-btn .badge {
+      position: absolute; top: -4px; right: -4px;
+      width: 16px; height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #0c0c0c;
+      font-family: var(--font-mono);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Body ── */
+    .pb { padding: 20px; flex: 1; }
+
+    /* ── Logo mark ── */
+    .logo-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--bg);
+      background: var(--accent);
+      border-radius: 3px;
+      padding: 3px 5px;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .stat-block {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .stat-num.accent { color: var(--accent); }
+    .stat-lbl {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+
+    /* ── Communities ── */
+    .comm-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .comm-card:hover { border-color: var(--line-strong); }
+    .comm-card.joined-comm { border-left: 2px solid var(--accent); }
+    .comm-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+    .comm-icon {
+      width: 32px; height: 32px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .comm-badge {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .comm-name { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .comm-meta { font-size: 0.7rem; color: var(--text-2); font-family: var(--font-mono); margin-bottom: 8px; }
+    .comm-desc { font-size: 0.8rem; color: var(--text-2); line-height: 1.5; margin-bottom: 10px; }
+    .comm-footer { display: flex; align-items: center; justify-content: space-between; }
+    .comm-members { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--text-2); font-family: var(--font-mono); }
+    .comm-last { font-size: 0.65rem; color: var(--text-3); font-family: var(--font-mono); }
+    .btn-comm-join {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-comm-join:hover { color: var(--accent); border-color: var(--accent-border); }
+    .btn-comm-join.member { color: var(--green); border-color: rgba(61,220,132,0.25); }
+    /* Create community modal */
+    .modal-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: flex; align-items: flex-end;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .modal-sheet {
+      width: 100%;
+      background: var(--bg-2);
+      border-top: 1px solid var(--line-strong);
+      border-radius: 12px 12px 0 0;
+      padding: 24px 20px 32px;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from{transform:translateY(40px)} to{transform:translateY(0)} }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .modal-close {
+      float: right;
+      background: none; border: none;
+      color: var(--text-2); cursor: pointer; font-size: 1rem; padding: 0;
+    }
+
+    /* ── Section label ── */
+    .sec {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sec-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .sec-link {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--accent);
+      text-decoration: none;
+      opacity: 0.8;
+    }
+
+    /* ── Session Cards ── */
+    .session-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 24px; }
+    .s-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+    .s-card + .s-card { margin-top: 6px; }
+    .s-card:hover { border-color: var(--line-strong); }
+    .s-left { display: flex; align-items: center; gap: 12px; }
+    .avatar-block {
+      width: 36px; height: 36px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+      border: 1px solid var(--line-strong);
+    }
+    .s-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .s-meta {
+      font-size: 0.75rem;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+    .s-right { display: flex; align-items: center; gap: 10px; }
+    .s-time {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-2);
+      text-align: right;
+    }
+    .join-btn {
+      background: var(--accent);
+      color: #0c0c0c;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .join-btn:hover { opacity: 0.85; }
+    .join-btn.joined {
+      background: var(--bg-3);
+      color: var(--green);
+      border: 1px solid rgba(61,220,132,0.2);
+    }
+
+    /* ── Focus Block (Active Session) ── */
+    .focus-block {
+      background: var(--bg-2);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .focus-block::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+    }
+    .focus-live {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .focus-live-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .focus-subject {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .focus-with { font-size: 0.8rem; color: var(--text-2); margin-bottom: 16px; }
+    .focus-timer {
+      font-family: var(--font-mono);
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 2px;
+      background: var(--bg-4);
+      border-radius: 1px;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 1px;
+      width: 62%;
+      transition: width 1s linear;
+    }
+    .focus-actions { display: flex; gap: 8px; }
+    .btn-outline {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .btn-outline:hover { color: var(--text); border-color: var(--line-strong); }
+    .btn-outline.danger:hover { color: var(--red); border-color: rgba(255,69,69,0.3); }
+
+    /* ── Search ── */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--text-3);
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      padding: 11px 14px 11px 38px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap input::placeholder { color: var(--text-3); }
+
+    /* ── Match Card ── */
+    .match-wrap { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .match-count {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 16px;
+    }
+    .match-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .match-top {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .match-avatar {
+      width: 56px; height: 56px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .match-score {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .match-name {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .match-role { font-size: 0.8rem; color: var(--text-2); }
+    .match-body { padding: 20px; flex: 1; }
+    .match-bio {
+      font-size: 0.875rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      border-left: 2px solid var(--line-strong);
+      padding-left: 12px;
+    }
+    .match-row {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; margin-bottom: 24px; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      color: var(--text-2);
+    }
+    .tag.hi { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+    .match-actions {
+      display: flex; gap: 8px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .btn-skip {
+      flex: 1;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-skip:hover { color: var(--red); border-color: rgba(255,69,69,0.3); }
+    .btn-connect {
+      flex: 2;
+      background: var(--accent);
+      border: none;
+      border-radius: 3px;
+      color: #0c0c0c;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    .btn-connect:hover { opacity: 0.85; }
+
+    /* ── Room Page ── */
+    .room-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .room-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+    .room-card:hover { border-color: var(--line-strong); }
+    .room-card.active-room { border-color: var(--accent-border); }
+    .room-left { display: flex; align-items: center; gap: 12px; }
+    .room-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+    .room-dot.live { background: var(--green); box-shadow: 0 0 8px rgba(61,220,132,0.4); animation: blink 2s infinite; }
+    .room-name { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .room-meta { font-size: 0.7rem; color: var(--text-2); font-family: var(--font-mono); }
+    .btn-join-sm {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-join-sm:hover { color: var(--accent); border-color: var(--accent-border); }
+    .btn-create {
+      width: 100%;
+      background: transparent;
+      border: 1px dashed var(--line-strong);
+      border-radius: 4px;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-create:hover { color: var(--accent); border-color: var(--accent-border); }
+
+    /* ── Schedule ── */
+    .cal-strip {
+      display: flex; gap: 4px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .cal-strip::-webkit-scrollbar { display: none; }
+    .cal-day {
+      flex-shrink: 0;
+      width: 44px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cal-day.today {
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+    .cal-day-name {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+    .cal-day-num {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .cal-day.today .cal-day-num { color: var(--accent); }
+    .sched-list { display: flex; flex-direction: column; gap: 6px; }
+    .sched-item {
+      display: flex; gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .sched-time {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-2);
+      width: 44px;
+      flex-shrink: 0;
+      padding-top: 2px;
+      line-height: 1.4;
+    }
+    .sched-bar { width: 2px; background: var(--line-strong); border-radius: 1px; flex-shrink: 0; }
+    .sched-bar.accent { background: var(--accent); }
+    .sched-info { flex: 1; }
+    .sched-subject { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .sched-with { font-size: 0.75rem; color: var(--text-2); font-family: var(--font-mono); }
+
+    /* ── Friends ── */
+    .friend-list { display: flex; flex-direction: column; gap: 1px; }
+    .f-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      margin-bottom: 6px;
+      transition: border-color 0.15s;
+    }
+    .f-card:hover { border-color: var(--line-strong); }
+    .f-left { display: flex; align-items: center; gap: 12px; }
+    .f-avatar {
+      width: 36px; height: 36px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-2);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .f-avatar.online::after {
+      content: '';
+      position: absolute; bottom: -2px; right: -2px;
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+    }
+    .f-name { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .f-meta { font-size: 0.7rem; color: var(--text-2); font-family: var(--font-mono); }
+    .f-actions { display: flex; gap: 6px; }
+    .btn-icon {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { color: var(--accent); border-color: var(--accent-border); }
+    .btn-icon.accept:hover { color: var(--green); border-color: rgba(61,220,132,0.3); }
+    .btn-icon.decline:hover { color: var(--red); border-color: rgba(255,69,69,0.3); }
+
+    /* ── Profile ── */
+    .profile-top {
+      padding: 28px 20px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .profile-avatar-lg {
+      width: 64px; height: 64px;
+      border-radius: 6px;
+      background: var(--bg-3);
+      border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .profile-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .profile-role { font-size: 0.8rem; color: var(--text-2); font-family: var(--font-mono); margin-bottom: 14px; }
+    .profile-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--text-2);
+    }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .p-stat {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 14px;
+    }
+    .p-stat-num {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .p-stat-lbl {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .profile-section { padding: 20px; }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-label { font-size: 0.875rem; color: var(--text-2); }
+    .toggle {
+      width: 36px; height: 20px;
+      background: var(--bg-4);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .toggle.on { background: var(--accent); border-color: transparent; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      background: #0c0c0c;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(16px); }
+
+    /* ── Timer (room) ── */
+    #timer-display {
+      font-family: var(--font-mono);
+      font-size: 2.5rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* ── Desktop frame ── */
+    @media (min-width: 500px) {
+      body { display: flex; align-items: center; justify-content: center; background: #080808; }
+      .shell {
+        border-radius: 20px;
+        border: 1px solid var(--line-strong);
+        height: 86dvh;
+        min-height: 600px;
+        max-height: 900px;
+        overflow: hidden;
+      }
+      .nav { border-radius: 0 0 20px 20px; }
+    }
+  </style>
 </head>
 <body>
-  <!-- ===== LOGIN SCREEN ===== -->
-  <div class="login-screen" id="login-screen">
-    <div class="login-container">
-      <div class="login-logo-section">
-        <div class="login-logo-glow"></div>
-        <div class="login-logo">📚</div>
-        <h1 class="login-app-name">Sync & Study</h1>
-        <p class="login-tagline">Find your perfect study partner</p>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-inner">
+    <div class="login-wordmark">Sync<span>&</span>Study</div>
+    <div class="login-sub">// focus. track. connect.</div>
+
+    <form id="login-form">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="login-name" placeholder="Your name" required autocomplete="off">
       </div>
-      <form class="login-form" id="login-form">
-        <div class="input-group">
-          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" id="login-name" placeholder="Your name" required autocomplete="off">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@university.edu" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="off">
+      </div>
+      <button type="submit" class="btn-primary">Enter →</button>
+      <p class="login-note">10,482 students active this week</p>
+      <button type="button" id="skip-login" style="width:100%;background:transparent;border:none;color:var(--text-3);font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.06em;margin-top:12px;cursor:pointer;padding:8px;transition:color 0.15s;" onmouseover="this.style.color='var(--text-2)'" onmouseout="this.style.color='var(--text-3)'">skip → preview app</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div class="shell" id="app-container" style="display:none;">
+
+  <!-- ── HOME ── -->
+  <div id="page-home" class="page active">
+    <div class="ph">
+      <div class="logo-mark">S&amp;S</div>
+      <div class="ph-row">
+        <div>
+          <div class="ph-label">Dashboard</div>
+          <div class="ph-title" id="home-greeting">Hey, Alex</div>
+          <div class="ph-sub">Thursday · 3 sessions this week</div>
         </div>
-        <div class="input-group">
-          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          <input type="email" id="login-email" placeholder="Email address" required autocomplete="off">
-        </div>
-        <div class="input-group">
-          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" id="login-password" placeholder="Password" required autocomplete="off">
-        </div>
-        <button type="submit" class="login-btn" id="login-btn">
-          <span>Get Started</span>
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">3</span>
         </button>
-        <p class="login-footer">Join 10,000+ students worldwide ✨</p>
-      </form>
+      </div>
+    </div>
+
+    <div class="pb">
+      <!-- Active session block -->
+      <div class="focus-block">
+        <div class="focus-live"><div class="focus-live-dot"></div>In Session</div>
+        <div class="focus-subject">Quantum Mechanics</div>
+        <div class="focus-with">With Sarah Johnson</div>
+        <div class="focus-timer" id="session-timer">01:24:07</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="focus-actions">
+          <button class="btn-outline">Pause</button>
+          <button class="btn-outline danger" id="end-session-btn">End</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-block">
+          <div class="stat-num accent" id="stat-sessions">24</div>
+          <div class="stat-lbl">Sessions</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num accent" id="stat-hours">48</div>
+          <div class="stat-lbl">Hours</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="stat-buddies">12</div>
+          <div class="stat-lbl">Buddies</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="stat-streak">7</div>
+          <div class="stat-lbl">Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="sec">
+        <span class="sec-label">Upcoming</span>
+        <a href="#" class="sec-link" id="view-all-sessions">View all</a>
+      </div>
+      <div class="session-list">
+        <div class="s-card" id="session-1">
+          <div class="s-left">
+            <div class="avatar-block">SJ</div>
+            <div>
+              <div class="s-name">Sarah Johnson</div>
+              <div class="s-meta">Physics</div>
+            </div>
+          </div>
+          <div class="s-right">
+            <div class="s-time">Today<br>3:00 PM</div>
+            <button class="join-btn" data-session="1">Join</button>
+          </div>
+        </div>
+        <div class="s-card" id="session-2">
+          <div class="s-left">
+            <div class="avatar-block">MC</div>
+            <div>
+              <div class="s-name">Mike Chen</div>
+              <div class="s-meta">Calculus</div>
+            </div>
+          </div>
+          <div class="s-right">
+            <div class="s-time">Tmrw<br>10:00 AM</div>
+            <button class="join-btn" data-session="2">Join</button>
+          </div>
+        </div>
+        <div class="s-card" id="session-3">
+          <div class="s-left">
+            <div class="avatar-block">EW</div>
+            <div>
+              <div class="s-name">Emma Wilson</div>
+              <div class="s-meta">Chemistry</div>
+            </div>
+          </div>
+          <div class="s-right">
+            <div class="s-time">Wed<br>2:00 PM</div>
+            <button class="join-btn" data-session="3">Join</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="app-container" id="app-container" style="display:none;">
-    <!-- ===== HOME PAGE ===== -->
-    <div id="page-home" class="page active">
-      <header class="page-header gradient-header">
-        <div class="header-content">
-          <div>
-            <h1 class="greeting">Welcome back, Alex! 👋</h1>
-            <p class="greeting-sub">Ready to study today?</p>
-          </div>
-          <button class="notification-btn" id="notif-btn" aria-label="Notifications">
-            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="notif-badge">3</span>
-          </button>
+  <!-- ── MATCH ── -->
+  <div id="page-match" class="page">
+    <div class="ph">
+      <div class="logo-mark">S&amp;S</div>
+      <div class="ph-row">
+        <div>
+          <div class="ph-label">Discover</div>
+          <div class="ph-title">Find Buddies</div>
         </div>
-      </header>
-
-      <main class="page-body">
-        <div class="search-bar" id="search-bar">
-          <svg width="20" height="20" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" placeholder="Search subjects, partners..." id="search-input">
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(167,139,250,0.15); color: #a78bfa;">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-            </div>
-            <div class="stat-info"><span class="stat-number">24</span><span class="stat-label">Study Sessions</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(34,211,238,0.15); color: #22d3ee;">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            </div>
-            <div class="stat-info"><span class="stat-number">48</span><span class="stat-label">Study Hours</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(244,114,182,0.15); color: #f472b6;">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="stat-info"><span class="stat-number">12</span><span class="stat-label">Study Buddies</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(52,211,153,0.15); color: #34d399;">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-2-2h-4l-2 4h6"/><path d="M20 7l-2-2-6 6-2-2-4 4"/></svg>
-            </div>
-            <div class="stat-info"><span class="stat-number">8</span><span class="stat-label">Achievements</span></div>
-          </div>
-        </div>
-
-        <div class="section-header">
-          <h2>Upcoming Sessions</h2>
-          <a href="#" class="view-all" id="view-all-sessions">View All</a>
-        </div>
-
-        <div class="session-list">
-          <div class="session-card" id="session-1">
-            <div class="session-left">
-              <div class="avatar avatar-sarah">👩‍🏫</div>
-              <div class="session-info">
-                <span class="session-name">Sarah Johnson</span>
-                <span class="session-subject">Physics</span>
-              </div>
-            </div>
-            <div class="session-right">
-              <span class="session-time">Today, 3:00 PM</span>
-              <button class="join-btn" id="join-session-1">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-                Join
-              </button>
-            </div>
-          </div>
-          <div class="session-card" id="session-2">
-            <div class="session-left">
-              <div class="avatar avatar-mike">👨‍💻</div>
-              <div class="session-info">
-                <span class="session-name">Mike Chen</span>
-                <span class="session-subject">Calculus</span>
-              </div>
-            </div>
-            <div class="session-right">
-              <span class="session-time">Tomorrow, 10:00 AM</span>
-              <button class="join-btn" id="join-session-2">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-                Join
-              </button>
-            </div>
-          </div>
-          <div class="session-card" id="session-3">
-            <div class="session-left">
-              <div class="avatar avatar-emma">👩‍🔬</div>
-              <div class="session-info">
-                <span class="session-name">Emma Wilson</span>
-                <span class="session-subject">Chemistry</span>
-              </div>
-            </div>
-            <div class="session-right">
-              <span class="session-time">Wed, 2:00 PM</span>
-              <button class="join-btn" id="join-session-3">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-                Join
-              </button>
-            </div>
-          </div>
-        </div>
-      </main>
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--accent);padding-top:8px;">3 new</div>
+      </div>
     </div>
 
-    <!-- ===== MATCH PAGE ===== -->
-    <div id="page-match" class="page">
-      <header class="page-header-flat">
-        <h1 class="page-title">Find Study Buddies</h1>
-        <div class="new-badge" id="new-matches-badge">
-          <svg width="18" height="18" fill="none" stroke="#7C3AED" stroke-width="2"><path d="M9.5 2l2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7L2.7 7l4.7-.7z"/></svg>
-          3 new
+    <div class="match-wrap">
+      <div class="match-count">Match 1 of 3</div>
+      <div class="match-card" id="match-card-1">
+        <div class="match-top">
+          <div class="match-avatar">SJ</div>
+          <div class="match-score">92% match</div>
+          <div class="match-name">Sarah Johnson</div>
+          <div class="match-role">Undergraduate · Physics</div>
         </div>
-      </header>
-
-      <main class="page-body match-body">
-        <div class="match-card" id="match-card-1">
-          <div class="match-card-header">
-            <div class="match-avatar-large">👩‍🎓</div>
-            <div class="match-badge">❤️ 92% Match</div>
-            <h2 class="match-name">Sarah Johnson</h2>
-            <p class="match-role">Undergraduate</p>
+        <div class="match-body">
+          <p class="match-bio">Physics major looking for study partners. Love collaborative problem-solving and structured late-night sessions.</p>
+          <div class="match-row">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Boston, MA
           </div>
-          <div class="match-card-body">
-            <p class="match-bio">Physics major looking for study partners! Love collaborative problem-solving and late-night study sessions.</p>
-            <div class="match-detail">
-              <svg width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Boston, MA</span>
-            </div>
-            <div class="match-detail">
-              <svg width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-              <span>Subjects</span>
-            </div>
-            <div class="subject-tags">
-              <span class="tag tag-purple">Physics</span>
-              <span class="tag tag-blue">Calculus</span>
-              <span class="tag tag-pink">Chemistry</span>
-            </div>
-            <div class="match-actions">
-              <button class="btn-skip" id="skip-match-1" aria-label="Skip">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              </button>
-              <button class="btn-connect" id="connect-match-1" aria-label="Connect">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </button>
-            </div>
+          <div class="match-row">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Prefers mornings · 2–3 hrs/session
+          </div>
+          <div class="tags">
+            <span class="tag hi">Physics</span>
+            <span class="tag hi">Calculus</span>
+            <span class="tag">Chemistry</span>
+            <span class="tag">Linear Algebra</span>
           </div>
         </div>
-      </main>
+        <div class="match-actions">
+          <button class="btn-skip" id="skip-match-1">Skip</button>
+          <button class="btn-connect" id="connect-match-1">Connect →</button>
+        </div>
+      </div>
     </div>
-
-    <!-- ===== ROOM PAGE ===== -->
-    <div id="page-room" class="page">
-      <header class="page-header-flat"><h1 class="page-title">Study Room</h1></header>
-      <main class="page-body placeholder-page">
-        <div class="placeholder-icon">📹</div>
-        <h2>Study Room</h2>
-        <p>Join or create a virtual study room to collaborate with your buddies in real-time.</p>
-        <button class="btn-primary" id="create-room-btn">Create Room</button>
-      </main>
-    </div>
-
-    <!-- ===== SCHEDULE PAGE ===== -->
-    <div id="page-schedule" class="page">
-      <header class="page-header-flat"><h1 class="page-title">Schedule</h1></header>
-      <main class="page-body placeholder-page">
-        <div class="placeholder-icon">📅</div>
-        <h2>Your Schedule</h2>
-        <p>Plan and manage your upcoming study sessions and track your learning goals.</p>
-        <button class="btn-primary" id="new-session-btn">New Session</button>
-      </main>
-    </div>
-
-    <!-- ===== FRIENDS PAGE ===== -->
-    <div id="page-friends" class="page">
-      <header class="page-header-flat">
-        <h1 class="page-title">Friends</h1>
-        <div class="new-badge" id="friend-requests-badge">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-          2 requests
-        </div>
-      </header>
-      <main class="page-body friends-body">
-        <div class="search-bar" id="friends-search">
-          <svg width="20" height="20" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" placeholder="Search friends..." id="friends-search-input">
-        </div>
-
-        <div class="section-header"><h2>Friend Requests</h2></div>
-        <div class="friend-requests-list">
-          <div class="friend-card request-card" id="request-1">
-            <div class="friend-left">
-              <div class="friend-avatar" style="background:rgba(244,114,182,0.15);border-color:rgba(244,114,182,0.3)">👩‍🎨</div>
-              <div class="friend-info">
-                <span class="friend-name">Olivia Park</span>
-                <span class="friend-detail">Art History • 3 mutual friends</span>
-              </div>
-            </div>
-            <div class="request-actions">
-              <button class="req-accept" id="accept-1" aria-label="Accept">✓</button>
-              <button class="req-decline" id="decline-1" aria-label="Decline">✕</button>
-            </div>
-          </div>
-          <div class="friend-card request-card" id="request-2">
-            <div class="friend-left">
-              <div class="friend-avatar" style="background:rgba(34,211,238,0.15);border-color:rgba(34,211,238,0.3)">🧑‍💻</div>
-              <div class="friend-info">
-                <span class="friend-name">James Lee</span>
-                <span class="friend-detail">Computer Science • 5 mutual</span>
-              </div>
-            </div>
-            <div class="request-actions">
-              <button class="req-accept" id="accept-2" aria-label="Accept">✓</button>
-              <button class="req-decline" id="decline-2" aria-label="Decline">✕</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-header" style="margin-top:24px"><h2>My Friends</h2><span class="view-all">8 total</span></div>
-        <div class="friends-list">
-          <div class="friend-card" id="friend-sarah">
-            <div class="friend-left">
-              <div class="friend-avatar online" style="background:rgba(167,139,250,0.2);border-color:rgba(167,139,250,0.3)">👩‍🏫</div>
-              <div class="friend-info">
-                <span class="friend-name">Sarah Johnson</span>
-                <span class="friend-detail">Physics • Online now</span>
-              </div>
-            </div>
-            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-          </div>
-          <div class="friend-card" id="friend-mike">
-            <div class="friend-left">
-              <div class="friend-avatar online" style="background:rgba(34,211,238,0.15);border-color:rgba(34,211,238,0.3)">👨‍💻</div>
-              <div class="friend-info">
-                <span class="friend-name">Mike Chen</span>
-                <span class="friend-detail">Calculus • Online now</span>
-              </div>
-            </div>
-            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-          </div>
-          <div class="friend-card" id="friend-emma">
-            <div class="friend-left">
-              <div class="friend-avatar" style="background:rgba(244,114,182,0.15);border-color:rgba(244,114,182,0.3)">👩‍🔬</div>
-              <div class="friend-info">
-                <span class="friend-name">Emma Wilson</span>
-                <span class="friend-detail">Chemistry • 2h ago</span>
-              </div>
-            </div>
-            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-          </div>
-          <div class="friend-card" id="friend-david">
-            <div class="friend-left">
-              <div class="friend-avatar" style="background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.3)">👨‍🔬</div>
-              <div class="friend-info">
-                <span class="friend-name">David Kim</span>
-                <span class="friend-detail">Biology • 5h ago</span>
-              </div>
-            </div>
-            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-          </div>
-          <div class="friend-card" id="friend-lisa">
-            <div class="friend-left">
-              <div class="friend-avatar" style="background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.3)">👩‍💼</div>
-              <div class="friend-info">
-                <span class="friend-name">Lisa Wang</span>
-                <span class="friend-detail">Economics • Yesterday</span>
-              </div>
-            </div>
-            <button class="msg-btn" aria-label="Message"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <!-- ===== PROFILE PAGE ===== -->
-    <div id="page-profile" class="page">
-      <header class="profile-header gradient-header">
-        <div class="profile-header-top">
-          <span class="profile-title">Profile</span>
-          <button class="settings-btn" id="settings-btn" aria-label="Settings">
-            <svg width="22" height="22" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-        </div>
-        <div class="profile-avatar-section">
-          <div class="profile-avatar">👨‍💻</div>
-          <h1 class="profile-name">Alex Martinez</h1>
-          <p class="profile-role">Undergraduate Student</p>
-          <div class="profile-tags">
-            <span class="profile-tag">Physics Major</span>
-            <span class="profile-tag">Boston, MA</span>
-          </div>
-        </div>
-      </header>
-
-      <main class="page-body profile-body">
-        <div class="profile-stats-grid">
-          <div class="profile-stat">
-            <div class="profile-stat-icon" style="color: #7C3AED;">
-              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-            </div>
-            <span class="profile-stat-number">24</span>
-            <span class="profile-stat-label">Study Sessions</span>
-          </div>
-          <div class="profile-stat">
-            <div class="profile-stat-icon" style="color: #2563EB;">
-              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            </div>
-            <span class="profile-stat-number">48</span>
-            <span class="profile-stat-label">Total Hours</span>
-          </div>
-          <div class="profile-stat">
-            <div class="profile-stat-icon" style="color: #DB2777;">
-              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <span class="profile-stat-number">12</span>
-            <span class="profile-stat-label">Study Buddies</span>
-          </div>
-          <div class="profile-stat">
-            <div class="profile-stat-icon" style="color: #059669;">
-              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l4 4L20 4"/></svg>
-            </div>
-            <span class="profile-stat-number">15</span>
-            <span class="profile-stat-label">Resources Shared</span>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <!-- ===== BOTTOM NAV ===== -->
-    <nav class="bottom-nav" id="bottom-nav">
-      <button class="nav-item active" data-page="home" id="nav-home">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Home</span>
-      </button>
-      <button class="nav-item" data-page="match" id="nav-match">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Match</span>
-      </button>
-      <button class="nav-item" data-page="room" id="nav-room">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
-        <span>Room</span>
-      </button>
-      <button class="nav-item" data-page="schedule" id="nav-schedule">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>Schedule</span>
-      </button>
-      <button class="nav-item" data-page="friends" id="nav-friends">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Friends</span>
-      </button>
-      <button class="nav-item" data-page="profile" id="nav-profile">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Profile</span>
-      </button>
-    </nav>
   </div>
 
-  <script src="app.js"></script>
+  <!-- ── ROOM ── -->
+  <div id="page-room" class="page">
+    <div class="ph">
+      <div class="ph-row">
+        <div>
+          <div class="ph-label">Live</div>
+          <div class="ph-title">Study Rooms</div>
+        </div>
+      </div>
+    </div>
+    <div class="pb">
+      <div class="sec"><span class="sec-label">Active Now</span></div>
+      <div class="room-grid">
+        <div class="room-card active-room">
+          <div class="room-left">
+            <div class="room-dot live"></div>
+            <div>
+              <div class="room-name">Quantum Study Group</div>
+              <div class="room-meta">4 members · Physics</div>
+            </div>
+          </div>
+          <button class="btn-join-sm">Join</button>
+        </div>
+        <div class="room-card">
+          <div class="room-left">
+            <div class="room-dot live"></div>
+            <div>
+              <div class="room-name">Calc Marathon</div>
+              <div class="room-meta">2 members · Mathematics</div>
+            </div>
+          </div>
+          <button class="btn-join-sm">Join</button>
+        </div>
+        <div class="room-card">
+          <div class="room-left">
+            <div class="room-dot live"></div>
+            <div>
+              <div class="room-name">Organic Chem Review</div>
+              <div class="room-meta">3 members · Chemistry</div>
+            </div>
+          </div>
+          <button class="btn-join-sm">Join</button>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:20px"><span class="sec-label">Scheduled</span></div>
+      <div class="room-grid">
+        <div class="room-card">
+          <div class="room-left">
+            <div class="room-dot"></div>
+            <div>
+              <div class="room-name">Linear Algebra</div>
+              <div class="room-meta">Starts 5:00 PM · 2 going</div>
+            </div>
+          </div>
+          <button class="btn-join-sm">RSVP</button>
+        </div>
+      </div>
+
+      <button class="btn-create" id="create-room-btn" style="margin-top:16px">+ Create Room</button>
+    </div>
+  </div>
+
+  <!-- ── SCHEDULE ── -->
+  <div id="page-schedule" class="page">
+    <div class="ph">
+      <div class="ph-row">
+        <div>
+          <div class="ph-label">Calendar</div>
+          <div class="ph-title">Schedule</div>
+        </div>
+        <button class="icon-btn" id="new-session-btn" aria-label="New session" style="font-family:var(--font-mono);font-size:0.8rem;width:auto;padding:0 12px;gap:4px;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          New
+        </button>
+      </div>
+    </div>
+    <div class="pb">
+      <div class="cal-strip" id="cal-strip"></div>
+
+      <div class="sec"><span class="sec-label">Today — May 9</span></div>
+      <div class="sched-list">
+        <div class="sched-item">
+          <div class="sched-time">9:00<br>AM</div>
+          <div class="sched-bar accent"></div>
+          <div class="sched-info">
+            <div class="sched-subject">Physics — Quantum Mechanics</div>
+            <div class="sched-with">with Sarah Johnson · 90 min</div>
+          </div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-time">3:00<br>PM</div>
+          <div class="sched-bar"></div>
+          <div class="sched-info">
+            <div class="sched-subject">Calculus — Integration</div>
+            <div class="sched-with">with Mike Chen · 60 min</div>
+          </div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-time">7:00<br>PM</div>
+          <div class="sched-bar"></div>
+          <div class="sched-info">
+            <div class="sched-subject">Group Review — Midterms</div>
+            <div class="sched-with">4 members · 2 hrs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:20px"><span class="sec-label">Tomorrow</span></div>
+      <div class="sched-list">
+        <div class="sched-item">
+          <div class="sched-time">10:00<br>AM</div>
+          <div class="sched-bar"></div>
+          <div class="sched-info">
+            <div class="sched-subject">Organic Chemistry</div>
+            <div class="sched-with">with Emma Wilson · 90 min</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FRIENDS ── -->
+  <div id="page-friends" class="page">
+    <div class="ph">
+      <div class="ph-row">
+        <div>
+          <div class="ph-label">Network</div>
+          <div class="ph-title">Friends</div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-2);padding-top:8px;">8 total</div>
+      </div>
+    </div>
+    <div class="pb">
+      <div class="search-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Search friends..." id="friends-search-input">
+      </div>
+
+      <div class="sec"><span class="sec-label">Requests · 2</span></div>
+      <div class="friend-list" id="requests-list">
+        <div class="f-card" id="request-1">
+          <div class="f-left">
+            <div class="f-avatar">OP</div>
+            <div>
+              <div class="f-name">Olivia Park</div>
+              <div class="f-meta">Art History · 3 mutual</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon accept req-accept" data-id="request-1" aria-label="Accept">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button class="btn-icon decline req-decline" data-id="request-1" aria-label="Decline">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="f-card" id="request-2">
+          <div class="f-left">
+            <div class="f-avatar">JL</div>
+            <div>
+              <div class="f-name">James Lee</div>
+              <div class="f-meta">Computer Science · 5 mutual</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon accept req-accept" data-id="request-2" aria-label="Accept">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button class="btn-icon decline req-decline" data-id="request-2" aria-label="Decline">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:16px"><span class="sec-label">My Friends</span></div>
+      <div class="friend-list" id="friends-list">
+        <div class="f-card" data-name="sarah johnson">
+          <div class="f-left">
+            <div class="f-avatar online">SJ</div>
+            <div>
+              <div class="f-name">Sarah Johnson</div>
+              <div class="f-meta">Physics · Online now</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon msg-btn" aria-label="Message">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="f-card" data-name="mike chen">
+          <div class="f-left">
+            <div class="f-avatar online">MC</div>
+            <div>
+              <div class="f-name">Mike Chen</div>
+              <div class="f-meta">Calculus · Online now</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon msg-btn" aria-label="Message">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="f-card" data-name="emma wilson">
+          <div class="f-left">
+            <div class="f-avatar">EW</div>
+            <div>
+              <div class="f-name">Emma Wilson</div>
+              <div class="f-meta">Chemistry · 2h ago</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon msg-btn" aria-label="Message">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="f-card" data-name="david kim">
+          <div class="f-left">
+            <div class="f-avatar">DK</div>
+            <div>
+              <div class="f-name">David Kim</div>
+              <div class="f-meta">Biology · 5h ago</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon msg-btn" aria-label="Message">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="f-card" data-name="lisa wang">
+          <div class="f-left">
+            <div class="f-avatar">LW</div>
+            <div>
+              <div class="f-name">Lisa Wang</div>
+              <div class="f-meta">Economics · Yesterday</div>
+            </div>
+          </div>
+          <div class="f-actions">
+            <button class="btn-icon msg-btn" aria-label="Message">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE ── -->
+  <div id="page-profile" class="page">
+    <div class="profile-top">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+        <div class="ph-label">Account</div>
+        <button class="icon-btn" id="settings-btn" aria-label="Settings">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="profile-avatar-lg" id="profile-avatar">AM</div>
+      <div class="profile-name" id="profile-name">Alex Martinez</div>
+      <div class="profile-role">Undergraduate Student</div>
+      <div class="profile-chips">
+        <span class="chip">Physics Major</span>
+        <span class="chip">Boston, MA</span>
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="p-stat"><div class="p-stat-num">24</div><div class="p-stat-lbl">Sessions</div></div>
+      <div class="p-stat"><div class="p-stat-num">48</div><div class="p-stat-lbl">Hours</div></div>
+      <div class="p-stat"><div class="p-stat-num">12</div><div class="p-stat-lbl">Buddies</div></div>
+      <div class="p-stat"><div class="p-stat-num">15</div><div class="p-stat-lbl">Shared</div></div>
+    </div>
+
+    <div class="profile-section">
+      <div class="sec-label" style="margin-bottom:12px;">Preferences</div>
+      <div class="settings-row">
+        <span class="settings-label">Study reminders</span>
+        <div class="toggle on" id="toggle-1"></div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">Session notifications</span>
+        <div class="toggle on" id="toggle-2"></div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">Show online status</span>
+        <div class="toggle" id="toggle-3"></div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">Focus mode (DND)</span>
+        <div class="toggle" id="toggle-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM NAV ── -->
+  <nav class="nav" id="bottom-nav">
+    <button class="nav-btn active" data-page="home">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-page="match">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Match
+    </button>
+    <button class="nav-btn" data-page="room">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/></svg>
+      Room
+    </button>
+    <button class="nav-btn" data-page="schedule">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Plan
+    </button>
+    <button class="nav-btn" data-page="friends">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Friends
+    </button>
+    <button class="nav-btn" data-page="profile">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+  </nav>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // ── Login ──
+  const loginScreen = document.getElementById('login-screen');
+  const loginForm = document.getElementById('login-form');
+  const appContainer = document.getElementById('app-container');
+
+  function enterApp(name) {
+    if (name) {
+      const first = name.split(' ')[0];
+      const el = document.getElementById('home-greeting');
+      if (el) el.textContent = `Hey, ${first}`;
+      const pn = document.getElementById('profile-name');
+      if (pn) pn.textContent = name;
+      const pa = document.getElementById('profile-avatar');
+      if (pa) pa.textContent = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    }
+    loginScreen.classList.add('hiding');
+    setTimeout(() => {
+      loginScreen.style.display = 'none';
+      appContainer.style.display = '';
+    }, 400);
+  }
+
+  const skipLoginBtn = document.getElementById('skip-login');
+  if (skipLoginBtn) skipLoginBtn.addEventListener('click', () => enterApp('Alex Martinez'));
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('login-name').value.trim();
+    enterApp(name || 'Alex Martinez');
+  });
+
+  // ── Nav ──
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const pages = document.querySelectorAll('.page');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.page;
+      navBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      pages.forEach(p => p.classList.remove('active'));
+      const page = document.getElementById(`page-${target}`);
+      if (page) { page.classList.add('active'); page.scrollTop = 0; }
+    });
+  });
+
+  // ── Session timer ──
+  let seconds = 5047;
+  const timerEl = document.getElementById('session-timer');
+  const progressEl = document.getElementById('progress-fill');
+  setInterval(() => {
+    seconds++;
+    const h = String(Math.floor(seconds / 3600)).padStart(2,'0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2,'0');
+    const s = String(seconds % 60).padStart(2,'0');
+    if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+
+  const endBtn = document.getElementById('end-session-btn');
+  if (endBtn) {
+    endBtn.addEventListener('click', () => {
+      const block = document.querySelector('.focus-block');
+      if (block) { block.style.opacity = '0.5'; block.style.pointerEvents = 'none'; }
+      endBtn.textContent = 'Ended';
+    });
+  }
+
+  // ── Join buttons ──
+  document.querySelectorAll('.join-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.textContent = '✓ Joined';
+      btn.classList.add('joined');
+      btn.disabled = true;
+    });
+  });
+
+  // ── Match card ──
+  const matchCard = document.getElementById('match-card-1');
+  const skipBtn = document.getElementById('skip-match-1');
+  const connectBtn = document.getElementById('connect-match-1');
+
+  function swipeCard(dir) {
+    if (!matchCard) return;
+    matchCard.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+    matchCard.style.transform = `translateX(${dir === 'left' ? '-110%' : '110%'}) rotate(${dir === 'left' ? '-6deg' : '6deg'})`;
+    matchCard.style.opacity = '0';
+    setTimeout(() => {
+      matchCard.style.transition = 'none';
+      matchCard.style.transform = `translateX(${dir === 'left' ? '110%' : '-110%'})`;
+      setTimeout(() => {
+        matchCard.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+        matchCard.style.transform = 'translateX(0)';
+        matchCard.style.opacity = '1';
+      }, 50);
+    }, 350);
+  }
+
+  if (skipBtn) skipBtn.addEventListener('click', () => swipeCard('left'));
+  if (connectBtn) connectBtn.addEventListener('click', () => swipeCard('right'));
+
+  // ── Friend requests ──
+  document.querySelectorAll('.req-accept').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = document.getElementById(btn.dataset.id);
+      if (!card) return;
+      card.style.transition = 'all 0.3s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'translateX(40px)';
+      setTimeout(() => card.remove(), 300);
+    });
+  });
+  document.querySelectorAll('.req-decline').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = document.getElementById(btn.dataset.id);
+      if (!card) return;
+      card.style.transition = 'all 0.3s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'translateX(-40px)';
+      setTimeout(() => card.remove(), 300);
+    });
+  });
+
+  // ── Friends search ──
+  const fsInput = document.getElementById('friends-search-input');
+  if (fsInput) {
+    fsInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('#friends-list .f-card').forEach(card => {
+        const name = card.dataset.name || '';
+        card.style.display = name.includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  // ── Notification bell ──
+  const notifBtn = document.getElementById('notif-btn');
+  if (notifBtn) {
+    notifBtn.addEventListener('click', () => {
+      const badge = notifBtn.querySelector('.badge');
+      if (badge) badge.style.display = 'none';
+    });
+  }
+
+  // ── Settings gear ──
+  const settingsBtn = document.getElementById('settings-btn');
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      settingsBtn.style.transition = 'transform 0.5s ease';
+      settingsBtn.style.transform = 'rotate(90deg)';
+      setTimeout(() => { settingsBtn.style.transform = 'rotate(0)'; }, 500);
+    });
+  }
+
+  // ── Toggles ──
+  document.querySelectorAll('.toggle').forEach(toggle => {
+    toggle.addEventListener('click', () => toggle.classList.toggle('on'));
+  });
+
+  // ── Calendar strip ──
+  const strip = document.getElementById('cal-strip');
+  if (strip) {
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const today = new Date();
+    for (let i = -2; i <= 5; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const el = document.createElement('div');
+      el.className = 'cal-day' + (i === 0 ? ' today' : '');
+      el.innerHTML = `<div class="cal-day-name">${days[d.getDay()]}</div><div class="cal-day-num">${d.getDate()}</div>`;
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.cal-day').forEach(c => c.classList.remove('today'));
+        el.classList.add('today');
+      });
+      strip.appendChild(el);
+    }
+    strip.children[2]?.scrollIntoView({ inline: 'center', behavior: 'instant' });
+  }
+
+  // ── Room join buttons ──
+  document.querySelectorAll('.btn-join-sm').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.textContent = 'Joined';
+      btn.style.color = 'var(--green)';
+      btn.style.borderColor = 'rgba(61,220,132,0.3)';
+      btn.disabled = true;
+    });
+  });
+
+  // ── Create room ──
+  const createRoom = document.getElementById('create-room-btn');
+  if (createRoom) {
+    createRoom.addEventListener('click', () => {
+      createRoom.textContent = '✓ Room Created';
+      createRoom.style.color = 'var(--accent)';
+      createRoom.style.borderColor = 'var(--accent-border)';
+      createRoom.style.borderStyle = 'solid';
+    });
+  }
+
+  // ── Msg buttons ──
+  document.querySelectorAll('.msg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.style.color = 'var(--accent)';
+      btn.style.borderColor = 'var(--accent-border)';
+      setTimeout(() => {
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 1500);
+    });
+  });
+});
+</script>
 </body>
 </html>
